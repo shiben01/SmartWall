@@ -1,0 +1,83 @@
+<header class="app-header">
+  <div class="header-container">
+    <!-- Brand Logo -->
+    <a routerLink="/home" class="brand-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z"/>
+          <path d="M3 13L9 7L13 11L21 3"/>
+          <circle cx="16" cy="15" r="3" fill="#E76F51" stroke="none"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">SmartWall</span>
+        <span class="logo-subtitle">Paint Visualizer</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="nav-links">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+      <a routerLink="/studio/upload" routerLinkActive="active">Visualizer Studio</a>
+      <a *ngIf="authService.isAuthenticated()" routerLink="/projects" routerLinkActive="active">Saved Designs</a>
+      <a *ngIf="authService.isAuthenticated()" routerLink="/favourites" routerLinkActive="active">Favourites</a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin" routerLinkActive="active" class="admin-link">
+        <span class="shield-badge">Admin</span>
+      </a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin/analytics" routerLinkActive="active" class="admin-link">
+        Analytics
+      </a>
+    </nav>
+
+    <!-- Right Controls / Auth Profile -->
+    <div class="nav-actions">
+      <ng-container *ngIf="!authService.isAuthenticated()">
+        <a routerLink="/login" class="btn btn-outline">Log In</a>
+        <a routerLink="/register" class="btn btn-primary">Sign Up Free</a>
+      </ng-container>
+
+      <ng-container *ngIf="authService.isAuthenticated()">
+        <div class="user-pill">
+          <div class="user-avatar">
+            {{ authService.currentUser()?.name?.charAt(0) || 'U' }}
+          </div>
+          <div class="user-info">
+            <span class="user-name">{{ authService.currentUser()?.name }}</span>
+            <span class="user-role">{{ authService.currentUser()?.role }}</span>
+          </div>
+          <button (click)="logout()" class="btn-logout" title="Sign Out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" (click)="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" *ngIf="isMobileMenuOpen">
+    <a routerLink="/home" (click)="toggleMobileMenu()">Home</a>
+    <a routerLink="/studio/upload" (click)="toggleMobileMenu()">Visualizer Studio</a>
+    <a *ngIf="authService.isAuthenticated()" routerLink="/projects" (click)="toggleMobileMenu()">Saved Designs</a>
+    <a *ngIf="authService.isAuthenticated()" routerLink="/favourites" (click)="toggleMobileMenu()">Favourites</a>
+    <a *ngIf="authService.isAdmin()" routerLink="/admin" (click)="toggleMobileMenu()">Admin Panel</a>
+    <a *ngIf="authService.isAdmin()" routerLink="/admin/analytics" (click)="toggleMobileMenu()">Admin Analytics</a>
+    <div class="mobile-auth" *ngIf="!authService.isAuthenticated()">
+      <a routerLink="/login" (click)="toggleMobileMenu()" class="btn btn-outline full-width">Log In</a>
+      <a routerLink="/register" (click)="toggleMobileMenu()" class="btn btn-primary full-width">Sign Up</a>
+    </div>
+    <div class="mobile-auth" *ngIf="authService.isAuthenticated()">
+      <button (click)="logout(); toggleMobileMenu()" class="btn btn-outline full-width">Sign Out</button>
+    </div>
+  </div>
+</header>

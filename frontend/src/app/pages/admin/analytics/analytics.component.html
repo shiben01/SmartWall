@@ -1,0 +1,163 @@
+<div class="analytics-page">
+  <div class="analytics-container">
+    <div class="dashboard-header">
+      <div>
+        <div class="shield-badge-row">
+          <span class="admin-shield">🛡️ Executive Insights</span>
+        </div>
+        <h2>Admin Analytics & KPI Dashboard</h2>
+        <p>Real-time telemetry, paint shade popularity, room distributions, and user activity</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-outline" (click)="loadAnalytics()">
+          🔄 Refresh Metrics
+        </button>
+        <a routerLink="/admin" class="btn btn-outline">
+          &larr; Admin Settings Panel
+        </a>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-cards-grid" *ngIf="analyticsData?.kpis as kpi">
+      <div class="kpi-card card">
+        <div class="kpi-icon-box bg-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-title">Total Registered Users</span>
+          <span class="kpi-value">{{ kpi.totalUsers }}</span>
+          <span class="kpi-subtitle">{{ kpi.activeUsers }} active &bull; {{ kpi.adminUsers }} admin</span>
+        </div>
+      </div>
+
+      <div class="kpi-card card">
+        <div class="kpi-icon-box bg-purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-title">Paint Simulations Run</span>
+          <span class="kpi-value">{{ kpi.simulationsRun }}</span>
+          <span class="kpi-subtitle">Rendered across room sessions</span>
+        </div>
+      </div>
+
+      <div class="kpi-card card">
+        <div class="kpi-icon-box bg-emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="9" y1="21" x2="9" y2="9"/>
+          </svg>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-title">Saved Room Projects</span>
+          <span class="kpi-value">{{ kpi.totalProjects }}</span>
+          <span class="kpi-subtitle">Portfolio galleries created</span>
+        </div>
+      </div>
+
+      <div class="kpi-card card">
+        <div class="kpi-icon-box bg-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div class="kpi-details">
+          <span class="kpi-title">Design Trials & Variations</span>
+          <span class="kpi-value">{{ kpi.totalTrials }}</span>
+          <span class="kpi-subtitle">Color comparison schemes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Analytics Section -->
+    <div class="charts-grid" *ngIf="analyticsData">
+      <!-- Chart 1: Room Type Distribution -->
+      <div class="chart-card card">
+        <div class="card-header">
+          <h3>Room Type Distribution</h3>
+          <span class="subtitle">Most frequently visualized home spaces</span>
+        </div>
+        <div class="bar-chart-list">
+          <div class="chart-row" *ngFor="let room of analyticsData.roomTypeDistribution">
+            <span class="row-label">{{ room._id | titlecase }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bg-blue" [style.width.%]="getRoomPercent(room.count)"></div>
+            </div>
+            <span class="row-value">{{ room.count }} ({{ getRoomPercent(room.count) }}%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Shade Family Popularity -->
+      <div class="chart-card card">
+        <div class="card-header">
+          <h3>Shade Family Breakdown</h3>
+          <span class="subtitle">Catalog distribution across color palettes</span>
+        </div>
+        <div class="bar-chart-list">
+          <div class="chart-row" *ngFor="let sf of analyticsData.shadeFamilyStats">
+            <span class="row-label">{{ sf._id }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bg-emerald" [style.width.%]="getShadePercent(sf.count)"></div>
+            </div>
+            <span class="row-value">{{ sf.count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trending Paint Colours Showcase -->
+    <div class="trending-section card mt-4" *ngIf="analyticsData?.topColors">
+      <div class="card-header">
+        <h3>Top Trending Paint Colours (Customer Favorites)</h3>
+        <span class="subtitle">Ranked by user preview popularity & bookmarks</span>
+      </div>
+      <div class="top-colors-row">
+        <div class="top-color-pill" *ngFor="let col of analyticsData?.topColors">
+          <span class="color-dot" [style.background-color]="col.hex"></span>
+          <div class="color-text">
+            <span class="c-name">{{ col.name }}</span>
+            <span class="c-meta">{{ col.code }} &bull; {{ col.hex }} &bull; {{ col.finish }}</span>
+          </div>
+          <span class="pop-badge">★ {{ col.popularity || 90 }} pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent System Audit Activity Log -->
+    <div class="activity-section card mt-4" *ngIf="analyticsData?.recentActivities">
+      <div class="card-header">
+        <h3>Recent Platform Activity Feed</h3>
+        <span class="subtitle">Audit log of registrations, project updates, and uploads</span>
+      </div>
+      <div class="activity-feed">
+        <div class="activity-item" *ngFor="let act of analyticsData?.recentActivities">
+          <div class="activity-dot"></div>
+          <div class="activity-info">
+            <div class="act-title-row">
+              <span class="act-action">{{ act.action }}</span>
+              <span class="act-time">{{ act.timestamp | date:'short' }}</span>
+            </div>
+            <span class="act-user">User: {{ act.userEmail }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

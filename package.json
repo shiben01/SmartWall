@@ -1,0 +1,27 @@
+{
+  "name": "smart-wall-paint-visualizer",
+  "version": "1.0.0",
+  "description": "Smart Wall Paint Visualizer - MEAN Stack Virtual Room Paint & Design Preview Web Application",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "backend": "cd backend && npm start",
+    "backend:dev": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm start",
+    "frontend:build": "cd frontend && npm run build",
+    "build": "cd frontend && npm run build",
+    "seed": "cd backend && npm run seed"
+  },
+  "keywords": [
+    "mean-stack",
+    "angular",
+    "express",
+    "mongodb",
+    "node",
+    "canvas",
+    "paint-visualizer",
+    "virtual-preview",
+    "interior-design"
+  ],
+  "author": "SmartWall Engineering & Unified Mentor",
+  "license": "MIT"
+}

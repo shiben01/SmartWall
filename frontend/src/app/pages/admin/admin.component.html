@@ -1,0 +1,242 @@
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <div class="shield-badge-row">
+          <span class="admin-shield">🛡️ Administrator Console</span>
+        </div>
+        <h2>System & Catalog Management</h2>
+        <p>Maintain paint shades, designer wallpapers, user roles, and platform settings</p>
+      </div>
+
+      <a routerLink="/admin/analytics" class="btn btn-primary">
+        📊 View Analytics Dashboard &rarr;
+      </a>
+    </div>
+
+    <!-- Feedback Alerts -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      ✓ {{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="admin-tabs">
+      <button class="tab-btn" [class.active]="activeTab === 'colors'" (click)="activeTab = 'colors'">
+        🎨 Paint Shades ({{ colors.length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'patterns'" (click)="activeTab = 'patterns'">
+        🧱 Wall Patterns ({{ patterns.length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+        👥 Users ({{ users.length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'designs'" (click)="activeTab = 'designs'">
+        🖼️ All User Designs ({{ allProjects.length }})
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">
+        ⚙️ Settings & System
+      </button>
+    </div>
+
+    <!-- TAB 1: PAINT COLOURS -->
+    <div *ngIf="activeTab === 'colors'" class="tab-pane">
+      <!-- Add Color Form Card -->
+      <div class="form-card card">
+        <h3>+ Add New Paint Shade</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Shade Name</label>
+            <input type="text" class="form-control" [(ngModel)]="newColor.name" placeholder="e.g. Royal Oxford Blue" />
+          </div>
+          <div class="form-group">
+            <label>Hex Code</label>
+            <div class="color-input-wrapper">
+              <input type="color" [(ngModel)]="newColor.hex" class="mini-picker" />
+              <input type="text" class="form-control" [(ngModel)]="newColor.hex" placeholder="#1E3A5F" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Shade Family</label>
+            <select class="form-control" [(ngModel)]="newColor.shadeFamily">
+              <option *ngFor="let fam of shadeFamilies" [value]="fam">{{ fam }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Default Finish</label>
+            <select class="form-control" [(ngModel)]="newColor.finish">
+              <option value="matte">Matte</option>
+              <option value="eggshell">Eggshell</option>
+              <option value="satin">Satin</option>
+              <option value="semi-gloss">Semi-Gloss</option>
+              <option value="high-gloss">High-Gloss</option>
+            </select>
+          </div>
+          <div class="form-group flex-col-end">
+            <button class="btn btn-primary" (click)="addColor()">
+              Add to Palette
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colors Table -->
+      <div class="table-card card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Swatch</th>
+              <th>Shade Name</th>
+              <th>Code</th>
+              <th>Hex</th>
+              <th>Family</th>
+              <th>Finish</th>
+              <th>Popularity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let col of colors">
+              <td>
+                <span class="table-swatch" [style.background-color]="col.hex"></span>
+              </td>
+              <td><strong>{{ col.name }}</strong></td>
+              <td><code>{{ col.code }}</code></td>
+              <td><code>{{ col.hex }}</code></td>
+              <td>{{ col.shadeFamily }}</td>
+              <td><span class="badge">{{ col.finish }}</span></td>
+              <td>{{ col.popularity || 0 }} pts</td>
+              <td>
+                <button class="btn btn-sm btn-outline text-danger" (click)="deleteColor(col)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: PATTERNS -->
+    <div *ngIf="activeTab === 'patterns'" class="tab-pane">
+      <div class="form-card card">
+        <h3>+ Add Wallpaper / Texture Pattern</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pattern Name</label>
+            <input type="text" class="form-control" [(ngModel)]="newPattern.name" placeholder="e.g. Vintage Brick" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select class="form-control" [(ngModel)]="newPattern.category">
+              <option *ngFor="let cat of patternCategories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Texture Image URL or SVG Data</label>
+            <input type="text" class="form-control" [(ngModel)]="newPattern.imageUrl" placeholder="/samples/texture.jpg or data:image/..." />
+          </div>
+          <div class="form-group flex-col-end">
+            <button class="btn btn-primary" (click)="addPattern()">
+              Add Pattern
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="patterns-admin-grid">
+        <div class="pattern-admin-card card" *ngFor="let pat of patterns">
+          <div class="pattern-thumb" [style.background-image]="'url(' + pat.imageUrl + ')'"></div>
+          <div class="pattern-body">
+            <h4>{{ pat.name }}</h4>
+            <span class="pattern-cat">{{ pat.category }} &bull; {{ pat.repeat }}</span>
+            <button class="btn btn-sm btn-outline text-danger mt-2" (click)="deletePattern(pat)">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: USERS -->
+    <div *ngIf="activeTab === 'users'" class="tab-pane">
+      <div class="table-card card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Saved Designs</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of users">
+              <td><strong>{{ u.name }}</strong></td>
+              <td>{{ u.email }}</td>
+              <td>
+                <span class="badge" [class.badge-admin]="u.role === 'Admin'">
+                  {{ u.role }}
+                </span>
+              </td>
+              <td>
+                <span class="status-indicator" [class.active]="u.status === 'active'">
+                  {{ u.status || 'active' }}
+                </span>
+              </td>
+              <td>{{ u.savedProjects?.length || 0 }}</td>
+              <td>{{ u.createdAt | date:'shortDate' }}</td>
+              <td>
+                <button class="btn btn-sm btn-outline" (click)="toggleUserRole(u)">
+                  Change to {{ u.role === 'Admin' ? 'User' : 'Admin' }}
+                </button>
+                <button
+                  class="btn btn-sm btn-outline"
+                  [class.text-danger]="u.status === 'active'"
+                  (click)="toggleUserStatus(u)"
+                >
+                  {{ u.status === 'active' ? 'Deactivate' : 'Activate' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ALL USER DESIGNS (MODERATION) -->
+    <div *ngIf="activeTab === 'designs'" class="tab-pane">
+      <div class="designs-admin-grid">
+        <div class="design-admin-card card" *ngFor="let proj of allProjects">
+          <img [src]="proj.thumbnailImage || proj.originalImage" class="design-thumb" />
+          <div class="design-meta">
+            <h4>{{ proj.title }}</h4>
+            <span class="user-owner">Owner: {{ proj.userId?.name || 'User' }} ({{ proj.userId?.email }})</span>
+            <span class="date">{{ proj.createdAt | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SYSTEM SETTINGS -->
+    <div *ngIf="activeTab === 'settings'" class="tab-pane">
+      <div class="settings-list card">
+        <div class="setting-item" *ngFor="let s of settings">
+          <div class="setting-info">
+            <span class="setting-key">{{ s.key }}</span>
+            <span class="setting-desc">{{ s.description }}</span>
+          </div>
+          <div class="setting-input-wrapper">
+            <input type="text" class="form-control" [(ngModel)]="s.value" />
+            <button class="btn btn-sm btn-primary" (click)="saveSetting(s)">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

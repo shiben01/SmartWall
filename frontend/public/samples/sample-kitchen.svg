@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="kitchenWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2EFE9"/>
+      <stop offset="100%" stop-color="#DCD7CC"/>
+    </linearGradient>
+    <linearGradient id="tileFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E9E9E"/>
+      <stop offset="100%" stop-color="#616161"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ceiling -->
+  <polygon points="0,0 1280,0 1080,70 200,70" fill="#FAFAFA"/>
+
+  <!-- Left Wall -->
+  <polygon points="0,0 200,70 200,580 0,720" fill="#E0DDD5"/>
+
+  <!-- Right Wall -->
+  <polygon points="1280,0 1080,70 1080,580 1280,720" fill="#D6D1C7"/>
+
+  <!-- Center Feature Wall -->
+  <polygon id="kitchen-back-wall" points="200,70 1080,70 1080,580 200,580" fill="url(#kitchenWallGrad)"/>
+
+  <!-- Floor -->
+  <polygon points="0,720 200,580 1080,580 1280,720" fill="url(#tileFloor)"/>
+
+  <!-- Kitchen Cabinets (Lower) -->
+  <rect x="200" y="420" width="880" height="160" fill="#2E383F"/>
+  <rect x="190" y="405" width="900" height="20" rx="3" fill="#FFFFFF" stroke="#CCCCCC" stroke-width="2"/>
+
+  <!-- Kitchen Cabinets (Upper) -->
+  <rect x="260" y="110" width="760" height="150" fill="#FAFAF8" stroke="#D1CEC5" stroke-width="4"/>
+  <line x1="450" y1="110" x2="450" y2="260" stroke="#D1CEC5" stroke-width="2"/>
+  <line x1="640" y1="110" x2="640" y2="260" stroke="#D1CEC5" stroke-width="2"/>
+  <line x1="830" y1="110" x2="830" y2="260" stroke="#D1CEC5" stroke-width="2"/>
+
+  <!-- Kitchen Island in foreground -->
+  <g>
+    <rect x="420" y="480" width="440" height="170" rx="10" fill="#3F4E58"/>
+    <rect x="390" y="460" width="500" height="26" rx="4" fill="#F0EDE6" stroke="#CCC" stroke-width="2"/>
+    <!-- Bar Stools -->
+    <ellipse cx="480" cy="560" rx="30" ry="12" fill="#805D3B"/>
+    <line x1="480" y1="565" x2="480" y2="670" stroke="#222" stroke-width="6"/>
+    <ellipse cx="640" cy="560" rx="30" ry="12" fill="#805D3B"/>
+    <line x1="640" y1="565" x2="640" y2="670" stroke="#222" stroke-width="6"/>
+    <ellipse cx="800" cy="560" rx="30" ry="12" fill="#805D3B"/>
+    <line x1="800" y1="565" x2="800" y2="670" stroke="#222" stroke-width="6"/>
+  </g>
+
+  <!-- Pendant Lights -->
+  <line x1="530" y1="70" x2="530" y2="280" stroke="#1C1E21" stroke-width="3"/>
+  <polygon points="505,320 555,320 540,280 520,280" fill="#C58359"/>
+  <line x1="750" y1="70" x2="750" y2="280" stroke="#1C1E21" stroke-width="3"/>
+  <polygon points="725,320 775,320 760,280 740,280" fill="#C58359"/>
+</svg>

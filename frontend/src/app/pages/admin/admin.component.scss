@@ -1,0 +1,234 @@
+.admin-page {
+  padding: 3rem 1.5rem 5rem;
+  background: #F9FAFB;
+
+  .admin-container {
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+
+  .shield-badge-row {
+    margin-bottom: 0.4rem;
+
+    .admin-shield {
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+    }
+  }
+
+  h2 {
+    font-size: 2.2rem;
+    margin-bottom: 0.3rem;
+  }
+
+  p {
+    color: #6B7280;
+  }
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid #E5E7EB;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #6B7280;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &.active {
+      color: #2563EB;
+      border-bottom-color: #2563EB;
+    }
+  }
+}
+
+.form-card {
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+
+  h3 {
+    font-size: 1.15rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    align-items: end;
+  }
+
+  .color-input-wrapper {
+    display: flex;
+    gap: 0.5rem;
+
+    .mini-picker {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  }
+
+  .flex-col-end {
+    display: flex;
+    align-items: flex-end;
+  }
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+
+  th {
+    background: #F9FAFB;
+    padding: 0.85rem 1.25rem;
+    font-weight: 700;
+    color: #4B5563;
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #E5E7EB;
+    vertical-align: middle;
+  }
+
+  .table-swatch {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .badge {
+    background: #EFF6FF;
+    color: #2563EB;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &.badge-admin {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: #DC2626;
+
+    &.active {
+      color: #059669;
+    }
+  }
+}
+
+.patterns-admin-grid, .designs-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.pattern-admin-card, .design-admin-card {
+  overflow: hidden;
+
+  .pattern-thumb, .design-thumb {
+    height: 140px;
+    width: 100%;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+    background-color: #000;
+  }
+
+  .pattern-body, .design-meta {
+    padding: 1rem;
+
+    h4 {
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .user-owner, .pattern-cat, .date {
+      display: block;
+      font-size: 0.8rem;
+      color: #6B7280;
+    }
+
+    .mt-2 {
+      margin-top: 0.75rem;
+    }
+  }
+}
+
+.settings-list {
+  padding: 1.5rem;
+
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #E5E7EB;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+
+      .setting-key {
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .setting-desc {
+        font-size: 0.8rem;
+        color: #6B7280;
+      }
+    }
+
+    .setting-input-wrapper {
+      display: flex;
+      gap: 0.5rem;
+      width: 320px;
+    }
+  }
+}

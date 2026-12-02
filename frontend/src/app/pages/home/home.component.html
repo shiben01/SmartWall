@@ -1,0 +1,243 @@
+<div class="home-page">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Unified Mentor Virtual Room Paint & Design Preview
+      </div>
+      <h1 class="hero-title">
+        Visualize Paint Colours on <br/>
+        <span class="text-gradient">Real Room Photos</span> Before Painting
+      </h1>
+      <p class="hero-subtitle">
+        Eliminate guesswork, avoid costly repainting errors, and preview hundreds of designer shades and textures on your walls. Powered by realistic canvas lighting and texture preservation.
+      </p>
+
+      <div class="hero-cta-group">
+        <a routerLink="/studio/upload" class="btn btn-primary btn-lg">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Upload Your Room Photo
+        </a>
+        <button (click)="trySample('living-room')" class="btn btn-outline btn-lg">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Try Instant Demo Room
+        </button>
+      </div>
+
+      <!-- Hero Visual Teaser: Before / After Preview Mockup -->
+      <div class="hero-preview-card card">
+        <div class="card-header-bar">
+          <div class="window-controls">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="window-title">SmartWall Studio - Live Realistic Simulation</span>
+          <span class="badge-tech">HTML5 Canvas Shader</span>
+        </div>
+        <div class="preview-stage">
+          <img src="/samples/sample-living-room.jpg" alt="Room preview" class="preview-base-img" />
+          <div class="preview-overlay-info">
+            <div class="swatch-pill">
+              <span class="swatch-color" style="background-color: #1E3A5F;"></span>
+              <span class="swatch-meta">Oceanic Hale Navy &bull; Matte Finish</span>
+            </div>
+            <div class="tech-tag">Preserves Ambient Lighting & Shadows</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem & Solution Section -->
+  <section class="problem-solution-section">
+    <div class="section-container">
+      <div class="section-header text-center">
+        <h2 class="section-title">Why Smart Wall Paint Visualizer?</h2>
+        <p class="section-subtitle">Bridging the gap between paper shade cards and real home lighting</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card card">
+          <div class="feature-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <h3>Eliminate Costly Repainting</h3>
+          <p>
+            Shade cards don't reflect how paint reacts to ambient room shadows and warm window light. Visualizing first ensures 100% confidence.
+          </p>
+        </div>
+
+        <div class="feature-card card">
+          <div class="feature-icon bg-emerald">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <h3>Dual-Tone & Multi-Region Walls</h3>
+          <p>
+            Segment multiple distinct wall sections with polygon and brush tools. Paint an accent wall navy and surrounding walls warm greige.
+          </p>
+        </div>
+
+        <div class="feature-card card">
+          <div class="feature-icon bg-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </div>
+          <h3>Realistic Finishes & Shaders</h3>
+          <p>
+            Switch between Matte, Eggshell, Satin, Semi-Gloss, and High-Gloss finishes using canvas multiply/overlay blend modes for genuine sheen.
+          </p>
+        </div>
+
+        <div class="feature-card card">
+          <div class="feature-icon bg-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="12" y1="3" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <h3>Split-Screen Before / After</h3>
+          <p>
+            Interactive slider comparison lets you slide across the room to inspect the exact difference between original and painted states.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO USE TUTORIAL SECTION (REQUIRED BY SPEC) -->
+  <section class="tutorial-section" id="how-to-use">
+    <div class="section-container">
+      <div class="section-header text-center">
+        <span class="badge-pill">Step-by-Step Guide</span>
+        <h2 class="section-title">How to Use the Visualizer</h2>
+        <p class="section-subtitle">Transform your space in four simple, intuitive steps</p>
+      </div>
+
+      <div class="tutorial-steps">
+        <div class="tutorial-step">
+          <div class="step-number">1</div>
+          <div class="step-content card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <h4>Upload or Choose a Room</h4>
+            <p>
+              Upload a clear photo of your living room, bedroom, or kitchen in JPG or PNG format. You can also pick one of our pre-calibrated sample rooms.
+            </p>
+          </div>
+        </div>
+
+        <div class="tutorial-step">
+          <div class="step-number">2</div>
+          <div class="step-content card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 22 22 22"/>
+              </svg>
+            </div>
+            <h4>Select Wall Areas</h4>
+            <p>
+              Use the <strong>Polygon Tool</strong> to click corner vertices around the wall, or paint directly with the <strong>Brush Tool</strong>. Fine-tune by dragging points or erasing.
+            </p>
+          </div>
+        </div>
+
+        <div class="tutorial-step">
+          <div class="step-number">3</div>
+          <div class="step-content card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+            </div>
+            <h4>Apply Paint, Finishes & Wallpaper</h4>
+            <p>
+              Browse 30+ designer shades or enter a custom hex code. Adjust finish (matte/glossy), opacity, and brightness to simulate real natural lighting.
+            </p>
+          </div>
+        </div>
+
+        <div class="tutorial-step">
+          <div class="step-number">4</div>
+          <div class="step-content card">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
+            <h4>Compare, Save & Download</h4>
+            <p>
+              Compare with the split slider, create multiple design trials (Trial A vs Trial B), save your project to the gallery, and export high-res PNG images.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Shades Carousel / Swatch Strip -->
+  <section class="shades-showcase-section">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">Trending Designer Paint Palette</h2>
+        <p class="section-subtitle">Curated collection tested for indoor ambient lighting</p>
+      </div>
+
+      <div class="shades-strip">
+        <div class="shade-card card" *ngFor="let shade of featuredShades">
+          <div class="shade-color" [style.background-color]="shade.hex"></div>
+          <div class="shade-info">
+            <span class="shade-name">{{ shade.name }}</span>
+            <div class="shade-details">
+              <span class="shade-family">{{ shade.family }}</span>
+              <span class="shade-hex">{{ shade.hex }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA Banner -->
+  <section class="cta-banner">
+    <div class="cta-container">
+      <h2>Ready to Preview Your Dream Room?</h2>
+      <p>No painting contractor fees. No wasted gallons. Free virtual preview in seconds.</p>
+      <div class="cta-buttons">
+        <a routerLink="/studio/upload" class="btn btn-primary btn-lg">Launch Visualizer Studio</a>
+        <a routerLink="/register" class="btn btn-outline btn-lg">Create Free Account</a>
+      </div>
+    </div>
+  </section>
+</div>

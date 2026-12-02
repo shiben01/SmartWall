@@ -1,0 +1,131 @@
+<div class="upload-page">
+  <div class="upload-container">
+    <!-- Stepper Navigation -->
+    <div class="studio-stepper">
+      <div class="step active">
+        <span class="step-num">1</span>
+        <span class="step-title">Upload Photo</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <span class="step-title">Select Wall Area</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span class="step-title">Paint & Preview</span>
+      </div>
+    </div>
+
+    <div class="upload-header text-center">
+      <h2>Step 1: Choose Your Room Photo</h2>
+      <p>Upload a clear photo of your space or select a pre-calibrated sample room to try immediately.</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Upload Card -->
+    <div class="upload-main-grid">
+      <div class="dropzone-card card">
+        <div
+          class="dropzone-area"
+          [class.dragging]="isDragging"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="fileInput.click()"
+        >
+          <input
+            #fileInput
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            (change)="onFileSelected($event)"
+            style="display: none;"
+          />
+
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+
+          <div class="dropzone-text">
+            <h3>Drag & drop your room photo here</h3>
+            <p>or <span class="browse-link">browse from your computer</span></p>
+            <div class="specs-badge">
+              <span>JPG or PNG format</span>
+              <span>&bull;</span>
+              <span>Max 10 MB</span>
+            </div>
+          </div>
+
+          <div *ngIf="isUploading" class="uploading-overlay">
+            <div class="spinner"></div>
+            <span>Processing room image...</span>
+          </div>
+        </div>
+
+        <!-- Project Metadata Inputs -->
+        <div class="project-meta-form">
+          <div class="meta-row">
+            <div class="form-group flex-1">
+              <label for="projectTitle">Project Name</label>
+              <input
+                id="projectTitle"
+                type="text"
+                class="form-control"
+                [(ngModel)]="projectTitle"
+                placeholder="e.g. Master Bedroom Accent Makeover"
+              />
+            </div>
+            <div class="form-group flex-1">
+              <label for="roomType">Room Type</label>
+              <select id="roomType" class="form-control" [(ngModel)]="selectedRoomType">
+                <option value="living-room">Living Room</option>
+                <option value="bedroom">Bedroom</option>
+                <option value="kitchen">Kitchen / Dining</option>
+                <option value="office">Home Office</option>
+                <option value="other">Other Space</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sample Rooms Gallery -->
+      <div class="samples-sidebar card">
+        <div class="samples-header">
+          <h3>Don't have a photo handy?</h3>
+          <p>Click any room below to start painting right away with pre-segmented walls:</p>
+        </div>
+
+        <div class="sample-cards-list">
+          <div
+            class="sample-item"
+            *ngFor="let sample of sampleRooms"
+            (click)="selectSample(sample)"
+          >
+            <div class="sample-thumbnail">
+              <img [src]="sample.imageUrl" [alt]="sample.title" />
+              <div class="preset-tag">Ready-to-Paint Walls</div>
+            </div>
+            <div class="sample-meta">
+              <span class="sample-name">{{ sample.title }}</span>
+              <span class="sample-action">Open in Editor &rarr;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

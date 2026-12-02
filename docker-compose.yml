@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  smartwall-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartwall_app
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongo:27017/smartwall
+      - JWT_SECRET=smartwall-super-secure-production-secret-key-2025
+    depends_on:
+      - mongo
+    volumes:
+      - smartwall_uploads:/app/backend/uploads
+
+  mongo:
+    image: mongo:7.0
+    container_name: smartwall_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - smartwall_mongo_data:/data/db
+
+volumes:
+  smartwall_uploads:
+  smartwall_mongo_data:

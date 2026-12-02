@@ -1,0 +1,105 @@
+<div class="favourites-page">
+  <div class="favourites-container">
+    <!-- User Profile Header Card -->
+    <div class="profile-header-card card">
+      <div class="user-meta-row">
+        <div class="avatar-large">
+          {{ authService.currentUser()?.name?.charAt(0) || 'U' }}
+        </div>
+        <div class="user-details">
+          <h2>{{ authService.currentUser()?.name }}</h2>
+          <span class="user-email">{{ authService.currentUser()?.email }}</span>
+          <div class="role-badge">
+            <span class="badge" [class.badge-admin]="authService.isAdmin()">
+              {{ authService.currentUser()?.role }} Account
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ savedProjectCount }}</span>
+          <span class="stat-label">Saved Designs</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ favouriteColors.length }}</span>
+          <span class="stat-label">Fav Shades</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ favouritePatterns.length }}</span>
+          <span class="stat-label">Fav Patterns</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Favourites Tabs -->
+    <div class="tabs-header">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'colors'"
+        (click)="activeTab = 'colors'"
+      >
+        ❤️ Bookmarked Colours ({{ favouriteColors.length }})
+      </button>
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'patterns'"
+        (click)="activeTab = 'patterns'"
+      >
+        🖼️ Bookmarked Patterns ({{ favouritePatterns.length }})
+      </button>
+    </div>
+
+    <!-- TAB 1: FAVOURITE COLOURS -->
+    <div *ngIf="activeTab === 'colors'" class="tab-pane">
+      <div *ngIf="favouriteColors.length === 0" class="empty-state card text-center">
+        <div class="empty-icon">🎨</div>
+        <h3>No Favourite Colours Saved</h3>
+        <p>While exploring the palette in Visualizer Studio, click the heart icon on any paint shade to bookmark it here.</p>
+        <a routerLink="/studio/preview" class="btn btn-primary mt-3">Explore Paint Palette</a>
+      </div>
+
+      <div *ngIf="favouriteColors.length > 0" class="cards-grid">
+        <div class="fav-card card" *ngFor="let col of favouriteColors">
+          <div class="fav-swatch" [style.background-color]="col.hex"></div>
+          <div class="fav-content">
+            <h4>{{ col.name }}</h4>
+            <span class="fav-meta">{{ col.hex }} &bull; {{ col.finish | titlecase }} Finish</span>
+            <div class="fav-actions">
+              <button class="btn btn-sm btn-primary flex-1" (click)="useColorInStudio(col)">
+                Apply in Studio
+              </button>
+              <button class="btn btn-sm btn-outline text-danger" (click)="removeColor(col)" title="Remove">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FAVOURITE PATTERNS -->
+    <div *ngIf="activeTab === 'patterns'" class="tab-pane">
+      <div *ngIf="favouritePatterns.length === 0" class="empty-state card text-center">
+        <div class="empty-icon">🧱</div>
+        <h3>No Favourite Patterns Saved</h3>
+        <p>Bookmark wallpaper and brick textures in Studio to access them quickly.</p>
+      </div>
+
+      <div *ngIf="favouritePatterns.length > 0" class="cards-grid">
+        <div class="fav-card card" *ngFor="let pat of favouritePatterns">
+          <div class="fav-pattern-preview" [style.background-image]="'url(' + pat.imageUrl + ')'"></div>
+          <div class="fav-content">
+            <h4>{{ pat.name }}</h4>
+            <div class="fav-actions">
+              <button class="btn btn-sm btn-outline text-danger full-width" (click)="removePattern(pat)">
+                Remove Bookmark
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

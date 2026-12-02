@@ -1,0 +1,282 @@
+<div class="select-page">
+  <!-- Stepper Navigation -->
+  <div class="studio-stepper">
+    <div class="step">
+      <span class="step-num">✓</span>
+      <span class="step-title">Upload Photo</span>
+    </div>
+    <div class="step-line active"></div>
+    <div class="step active">
+      <span class="step-num">2</span>
+      <span class="step-title">Select Wall Area</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <span class="step-title">Paint & Preview</span>
+    </div>
+  </div>
+
+  <div class="editor-layout">
+    <!-- Main Canvas Viewport -->
+    <div class="canvas-viewport card">
+      <div class="viewport-toolbar">
+        <!-- Selection Tools Palette -->
+        <div class="tool-group">
+          <!-- 1. Polygon Tool -->
+          <button
+            class="tool-btn"
+            [class.active]="activeTool === 'polygon'"
+            (click)="setTool('polygon')"
+            title="Polygon Tool: Click points around the wall corners"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 22 22 22"/>
+            </svg>
+            Polygon
+          </button>
+
+          <!-- 2. Square / Rectangle Tool -->
+          <button
+            class="tool-btn"
+            [class.active]="activeTool === 'rectangle'"
+            (click)="setTool('rectangle')"
+            title="Square / Rectangle Tool: Drag to select rectangular wall area"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+            </svg>
+            Square / Box
+          </button>
+
+          <!-- 3. Circle / Oval Tool -->
+          <button
+            class="tool-btn"
+            [class.active]="activeTool === 'circle'"
+            (click)="setTool('circle')"
+            title="Circle / Oval Tool: Drag to select circular accent mural"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+            </svg>
+            Circle
+          </button>
+
+          <!-- 4. 4-Corner Snap Tool -->
+          <button
+            class="tool-btn"
+            [class.active]="activeTool === 'corner'"
+            (click)="setTool('corner')"
+            title="4-Corner Room Tool: Click 4 corners of any wall with perspective"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+            </svg>
+            4-Corner Snap
+          </button>
+
+          <!-- 5. Brush Tool -->
+          <button
+            class="tool-btn"
+            [class.active]="activeTool === 'brush'"
+            (click)="setTool('brush')"
+            title="Brush Tool: Freehand paint or erase wall masks"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            Brush
+          </button>
+        </div>
+
+        <!-- History Actions: Undo / Redo / Mask Toggle / Clear -->
+        <div class="tool-group">
+          <button class="icon-btn" (click)="undo()" [disabled]="historyIndex <= 0" title="Undo (Ctrl+Z)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7v6h6M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" (click)="redo()" [disabled]="historyIndex >= history.length - 1" title="Redo (Ctrl+Y)">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 7v6h-6M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" (click)="toggleMaskPreview()" [class.active-toggle]="showMaskPreview" title="Highlight Mask">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn text-danger" (click)="clearActiveRegion()" title="Clear Current Wall Selection">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn btn-primary" (click)="proceedToPreview()">
+          Next: Paint Colours &rarr;
+        </button>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="canvas-stage-wrapper">
+        <canvas
+          #editorCanvas
+          [width]="canvasWidth"
+          [height]="canvasHeight"
+          (mousedown)="onCanvasMouseDown($event)"
+          (mousemove)="onCanvasMouseMove($event)"
+          class="interactive-canvas"
+        ></canvas>
+
+        <!-- Dynamic Contextual Helper Hints -->
+        <div class="canvas-hints-bar">
+          <span *ngIf="activeTool === 'polygon'">
+            💡 <strong>Polygon Mode:</strong> Click corner points on your wall. Drag points to adjust. Click the 1st vertex to close.
+          </span>
+          <span *ngIf="activeTool === 'rectangle'">
+            💡 <strong>Square Tool:</strong> Click and drag diagonally to create a rectangular wall area. Release to edit corners!
+          </span>
+          <span *ngIf="activeTool === 'circle'">
+            💡 <strong>Circle Tool:</strong> Click and drag to create an accent circle or arch on the wall.
+          </span>
+          <span *ngIf="activeTool === 'corner'">
+            🎯 <strong>4-Corner Snap Tool:</strong> Click the 4 corners of the room wall:
+            <strong>{{ cornerStep === 0 ? '1. Click Top-Left' : (cornerStep === 1 ? '2. Click Top-Right' : (cornerStep === 2 ? '3. Click Bottom-Right' : '4. Click Bottom-Left to Finish!')) }}</strong>
+          </span>
+          <span *ngIf="activeTool === 'brush'">
+            💡 <strong>Brush Mode:</strong> Paint freehand over complex areas. Use 'Eraser' to trim edges.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Regions & Quick Tools -->
+    <div class="editor-sidebar card">
+      <!-- 1-Click Wall Presets -->
+      <div class="sidebar-section bg-light">
+        <h4>⚡ 1-Click Wall Presets</h4>
+        <p class="section-desc">Instantly select common wall areas:</p>
+        <div class="presets-btn-grid">
+          <button class="btn btn-sm btn-outline" (click)="applyPresetWall('center')" title="Select Center Wall">
+            📐 Center Wall
+          </button>
+          <button class="btn btn-sm btn-outline" (click)="applyPresetWall('left')" title="Select Left Wall">
+            ◀ Left Wall
+          </button>
+          <button class="btn btn-sm btn-outline" (click)="applyPresetWall('right')" title="Select Right Wall">
+            ▶ Right Wall
+          </button>
+          <button class="btn btn-sm btn-outline" (click)="applyPresetWall('full')" title="Select Whole Photo">
+            ⛶ Whole Room
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Wall Region Manager (Dual-Tone Walls!) -->
+      <div class="sidebar-section border-top">
+        <div class="section-title-row">
+          <h3>Wall Regions (Dual-Tone)</h3>
+          <button class="btn btn-sm btn-outline" (click)="addRegion()">
+            + Add Wall
+          </button>
+        </div>
+        <p class="section-desc">Paint different walls with different colours</p>
+
+        <div class="regions-list">
+          <div
+            class="region-card"
+            *ngFor="let reg of regions; let i = index"
+            [class.active]="i === activeRegionIndex"
+            (click)="selectRegion(i)"
+          >
+            <div class="region-color-badge" [style.background-color]="reg.color"></div>
+            <div class="region-info">
+              <input
+                type="text"
+                class="region-name-input"
+                [(ngModel)]="reg.name"
+                (click)="$event.stopPropagation()"
+              />
+              <span class="region-status">
+                {{ reg.points.length }} vertices &bull; {{ reg.strokes?.length || 0 }} strokes
+              </span>
+            </div>
+            <button
+              class="btn-delete-region"
+              (click)="deleteRegion(i); $event.stopPropagation()"
+              title="Remove Region"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specific Tool Controls Box -->
+      <div class="sidebar-section border-top">
+        <!-- Edge Snapping Option -->
+        <label class="snap-toggle-label">
+          <input type="checkbox" [(ngModel)]="enableEdgeSnapping" />
+          <span>🧲 Auto-Snap to Wall Edges (0% & 100%)</span>
+        </label>
+
+        <!-- Brush Controls -->
+        <div *ngIf="activeTool === 'brush'" class="mt-3">
+          <h4>Brush & Eraser Controls</h4>
+          <div class="brush-mode-toggles">
+            <button
+              class="btn btn-sm"
+              [class.btn-primary]="brushMode === 'paint'"
+              [class.btn-outline]="brushMode !== 'paint'"
+              (click)="setBrushMode('paint')"
+            >
+              🖌️ Paint Brush
+            </button>
+            <button
+              class="btn btn-sm"
+              [class.btn-danger]="brushMode === 'erase'"
+              [class.btn-outline]="brushMode !== 'erase'"
+              (click)="setBrushMode('erase')"
+            >
+              🧹 Eraser Brush
+            </button>
+          </div>
+
+          <div class="form-group mt-3">
+            <div class="slider-header">
+              <label>Brush Size</label>
+              <span>{{ brushRadius }} px</span>
+            </div>
+            <input
+              type="range"
+              min="5"
+              max="100"
+              [(ngModel)]="brushRadius"
+              class="slider-input"
+            />
+          </div>
+        </div>
+
+        <!-- Polygon / Vertex Delete Button -->
+        <div *ngIf="activeTool === 'polygon' || activeTool === 'rectangle' || activeTool === 'corner'" class="mt-3">
+          <button
+            class="btn btn-sm btn-outline full-width"
+            [disabled]="selectedPointIndex === -1"
+            (click)="deleteSelectedPoint()"
+          >
+            Delete Selected Vertex (#{{ selectedPointIndex + 1 }})
+          </button>
+          <button class="btn btn-sm btn-outline full-width mt-2" (click)="closePolygon()">
+            Close Polygon Loop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

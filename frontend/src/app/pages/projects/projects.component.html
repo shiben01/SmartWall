@@ -1,0 +1,81 @@
+<div class="projects-page">
+  <div class="projects-container">
+    <div class="page-header">
+      <div>
+        <h2>Saved Room Designs Gallery</h2>
+        <p>Review, duplicate, or resume editing your virtual paint previews</p>
+      </div>
+      <a routerLink="/studio/upload" class="btn btn-primary">
+        + New Room Preview
+      </a>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state card text-center">
+      <div class="spinner"></div>
+      <p>Loading your saved design portfolio...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && projects.length === 0" class="empty-state card text-center">
+      <div class="empty-icon">🎨</div>
+      <h3>No Saved Room Designs Yet</h3>
+      <p>Upload a room photo, select walls, and save your virtual paint previews to view them here.</p>
+      <a routerLink="/studio/upload" class="btn btn-primary mt-3">Start First Visualization</a>
+    </div>
+
+    <!-- Projects Grid -->
+    <div *ngIf="!isLoading && projects.length > 0" class="projects-grid">
+      <div class="project-card card" *ngFor="let proj of projects">
+        <div class="thumbnail-wrapper" (click)="openProject(proj)">
+          <img
+            [src]="proj.thumbnailImage || proj.originalImage"
+            [alt]="proj.title"
+            class="project-img"
+          />
+          <span class="room-type-badge">{{ proj.roomType | uppercase }}</span>
+          <div class="hover-overlay">
+            <span>Open in Visualizer Studio &rarr;</span>
+          </div>
+        </div>
+
+        <div class="project-body">
+          <h3 class="project-title">{{ proj.title }}</h3>
+          <span class="project-date">
+            Updated {{ proj.updatedAt | date:'mediumDate' }} &bull; {{ proj.trials.length || 1 }} trials
+          </span>
+
+          <!-- Swatches Preview from Active Trial -->
+          <div class="swatches-strip" *ngIf="proj.trials && proj.trials[0]?.layers">
+            <span
+              class="swatch-circle"
+              *ngFor="let layer of proj.trials[0].layers"
+              [style.background-color]="layer.customColor.hex || '#CCC'"
+              [title]="layer.customColor.name || 'Paint Swatch'"
+            ></span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="project-actions">
+            <button class="btn btn-sm btn-outline flex-1" (click)="openProject(proj)">
+              Edit
+            </button>
+            <button class="btn btn-sm btn-outline" (click)="duplicateProject(proj)" title="Duplicate Design">
+              Copy
+            </button>
+            <button class="btn btn-sm btn-outline" (click)="downloadProject(proj)" title="Download Image">
+              ⬇
+            </button>
+            <button class="btn btn-sm btn-outline text-danger" (click)="deleteProject(proj)" title="Delete Design">
+              🗑
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

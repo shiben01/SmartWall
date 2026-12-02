@@ -1,0 +1,319 @@
+<div class="preview-page">
+  <!-- Stepper -->
+  <div class="studio-stepper">
+    <div class="step">
+      <span class="step-num">✓</span>
+      <span class="step-title">Upload Photo</span>
+    </div>
+    <div class="step-line active"></div>
+    <div class="step">
+      <span class="step-num">✓</span>
+      <span class="step-title">Select Wall Area</span>
+    </div>
+    <div class="step-line active"></div>
+    <div class="step active">
+      <span class="step-num">3</span>
+      <span class="step-title">Paint & Preview</span>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="saveSuccessMessage" class="alert alert-success">
+    ✓ {{ saveSuccessMessage }}
+  </div>
+  <div *ngIf="saveErrorMessage" class="alert alert-danger">
+    ⚠️ {{ saveErrorMessage }}
+  </div>
+
+  <div class="preview-grid">
+    <!-- Left / Center Canvas Stage Area -->
+    <div class="viewport-card card">
+      <!-- Top Action Bar -->
+      <div class="stage-top-bar">
+        <!-- Trials Switcher (Trial A vs Trial B vs Trial C) -->
+        <div class="trials-tab-bar">
+          <button
+            class="trial-tab"
+            *ngFor="let trial of trials; let i = index"
+            [class.active]="i === activeTrialIndex"
+            (click)="switchTrial(i)"
+          >
+            {{ trial.name }}
+            <span *ngIf="trials.length > 1" class="btn-close-trial" (click)="deleteTrial(i); $event.stopPropagation()">&times;</span>
+          </button>
+          <button class="btn btn-sm btn-outline" (click)="addTrial()">
+            + New Trial
+          </button>
+        </div>
+
+        <!-- Before / After Mode Buttons -->
+        <div class="view-mode-controls">
+          <button
+            class="mode-btn"
+            [class.active]="viewMode === 'split'"
+            (click)="setComparisonMode('split')"
+            title="Interactive Split Screen Drag Slider"
+          >
+            ⇄ Split Slider
+          </button>
+
+          <button
+            class="mode-btn"
+            [class.active]="viewMode === 'toggle'"
+            (click)="setComparisonMode('toggle')"
+            (mousedown)="showOriginalToggle = true; redraw()"
+            (mouseup)="showOriginalToggle = false; redraw()"
+            title="Hold to see Original Room"
+          >
+            👁️ {{ showOriginalToggle ? 'Showing Original' : 'Hold for Original' }}
+          </button>
+        </div>
+
+        <!-- Save & Download Actions -->
+        <div class="export-actions">
+          <button class="btn btn-sm btn-outline" (click)="downloadImage('png')">
+            ⬇️ Download PNG
+          </button>
+          <button class="btn btn-sm btn-primary" (click)="saveProject()" [disabled]="isSaving">
+            💾 Save Design
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Render Stage -->
+      <div class="canvas-render-container">
+        <canvas
+          #previewCanvas
+          (mousedown)="onCanvasMouseDown($event)"
+          (mousemove)="onCanvasMouseMove($event)"
+          class="preview-canvas"
+        ></canvas>
+
+        <div *ngIf="viewMode === 'split'" class="slider-instruction">
+          Drag the center handle ◀ ▶ across the room to compare before & after!
+        </div>
+      </div>
+
+      <!-- Active Wall Region Indicator (Multi-Tone) -->
+      <div class="region-selector-bar">
+        <span class="bar-label">Editing Wall:</span>
+        <div class="region-chips">
+          <button
+            class="region-chip"
+            *ngFor="let reg of regions; let i = index"
+            [class.active]="i === selectedRegionIndex"
+            (click)="selectedRegionIndex = i"
+          >
+            <span class="chip-dot" [style.background-color]="reg.color"></span>
+            {{ reg.name }}
+          </button>
+        </div>
+        <a routerLink="/studio/select" class="btn-edit-mask">
+          ✏️ Edit Wall Selection
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Sidebar Controls: Palette / Patterns / Finish -->
+    <div class="controls-sidebar card">
+      <!-- Tab Navigation -->
+      <div class="palette-tabs">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab === 'palette'"
+          (click)="activeTab = 'palette'"
+        >
+          Paint Swatches
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab === 'custom'"
+          (click)="activeTab = 'custom'"
+        >
+          Custom Hex/RGB
+        </button>
+        <button
+          class="tab-btn"
+          [class.active]="activeTab === 'patterns'"
+          (click)="activeTab = 'patterns'"
+        >
+          Wallpapers
+        </button>
+      </div>
+
+      <!-- TAB 1: PAINT PALETTE -->
+      <div class="tab-content" *ngIf="activeTab === 'palette'">
+        <!-- Shade Family Dropdown Filter -->
+        <div class="filter-row">
+          <select class="form-control" [(ngModel)]="selectedShadeFamily">
+            <option *ngFor="let fam of shadeFamilies" [value]="fam">{{ fam }}</option>
+          </select>
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Search shade or hex..."
+            [(ngModel)]="searchQuery"
+          />
+        </div>
+
+        <!-- Color Swatches Grid -->
+        <div class="colors-grid">
+          <div
+            class="swatch-card"
+            *ngFor="let color of filteredColors"
+            [class.selected]="currentLayer.customColor.hex.toLowerCase() === color.hex.toLowerCase()"
+            (click)="selectColor(color)"
+          >
+            <div class="swatch-color-box" [style.background-color]="color.hex">
+              <button
+                class="favourite-heart"
+                [class.fav]="isColorFavourite(color.hex)"
+                (click)="toggleFavouriteColor(color); $event.stopPropagation()"
+                title="Save to Favourites"
+              >
+                ♥
+              </button>
+            </div>
+            <div class="swatch-info">
+              <span class="swatch-name">{{ color.name }}</span>
+              <span class="swatch-code">{{ color.code }} &bull; {{ color.hex }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CUSTOM COLOR PICKER -->
+      <div class="tab-content" *ngIf="activeTab === 'custom'">
+        <div class="custom-color-box">
+          <label>Pick Custom Hex Colour:</label>
+          <div class="color-picker-row">
+            <input
+              type="color"
+              class="native-color-picker"
+              [(ngModel)]="currentLayer.customColor.hex"
+              (input)="onCustomColorChange()"
+            />
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="currentLayer.customColor.hex"
+              (input)="onCustomColorChange()"
+              placeholder="#FFFFFF"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: WALLPAPER & PATTERNS -->
+      <div class="tab-content" *ngIf="activeTab === 'patterns'">
+        <div class="patterns-grid">
+          <div
+            class="pattern-card"
+            *ngFor="let pat of patterns"
+            [class.selected]="currentLayer.patternId === pat._id || currentLayer.patternId === pat.name"
+            (click)="selectPattern(pat)"
+          >
+            <div class="pattern-preview" [style.background-image]="'url(' + pat.imageUrl + ')'"></div>
+            <span class="pattern-name">{{ pat.name }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- REALISTIC SHADER & FINISH CONTROLS (CRITICAL SECTION 4) -->
+      <div class="realism-controls-section">
+        <h4>Finish & Realism Simulation</h4>
+        <p class="realism-desc">Canvas blend engine preserving room shadows and ambient highlights</p>
+
+        <!-- Finish Selector -->
+        <div class="finish-selector">
+          <label>Paint Sheen / Finish:</label>
+          <div class="finish-pill-group">
+            <button
+              class="finish-pill"
+              [class.active]="currentLayer.customColor.finish === 'matte'"
+              (click)="onFinishChange('matte')"
+            >
+              Matte
+            </button>
+            <button
+              class="finish-pill"
+              [class.active]="currentLayer.customColor.finish === 'eggshell'"
+              (click)="onFinishChange('eggshell')"
+            >
+              Eggshell
+            </button>
+            <button
+              class="finish-pill"
+              [class.active]="currentLayer.customColor.finish === 'satin'"
+              (click)="onFinishChange('satin')"
+            >
+              Satin
+            </button>
+            <button
+              class="finish-pill"
+              [class.active]="currentLayer.customColor.finish === 'semi-gloss'"
+              (click)="onFinishChange('semi-gloss')"
+            >
+              Semi-Gloss
+            </button>
+            <button
+              class="finish-pill"
+              [class.active]="currentLayer.customColor.finish === 'high-gloss'"
+              (click)="onFinishChange('high-gloss')"
+            >
+              High-Gloss
+            </button>
+          </div>
+        </div>
+
+        <!-- Opacity Slider -->
+        <div class="slider-control">
+          <div class="slider-label-row">
+            <label>Paint Opacity (Coverage)</label>
+            <span>{{ (currentLayer.customColor.opacity * 100) | number:'1.0-0' }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0.2"
+            max="1.0"
+            step="0.05"
+            [(ngModel)]="currentLayer.customColor.opacity"
+            (input)="onOpacityChange()"
+            class="slider-input"
+          />
+        </div>
+
+        <!-- Brightness Slider -->
+        <div class="slider-control">
+          <div class="slider-label-row">
+            <label>Room Lighting / Brightness</label>
+            <span>{{ ((currentLayer.customColor.brightness - 1) * 100) | number:'+1.0-0' }}%</span>
+          </div>
+          <input
+            type="range"
+            min="0.6"
+            max="1.4"
+            step="0.05"
+            [(ngModel)]="currentLayer.customColor.brightness"
+            (input)="onBrightnessChange()"
+            class="slider-input"
+          />
+        </div>
+
+        <!-- Blend Mode -->
+        <div class="blend-mode-control">
+          <label>Canvas Blend Mode:</label>
+          <select
+            class="form-control"
+            [(ngModel)]="currentLayer.blendMode"
+            (change)="onBlendModeChange(currentLayer.blendMode)"
+          >
+            <option value="multiply">Multiply (Realistic Shadows & Texture)</option>
+            <option value="overlay">Overlay (High Contrast & Daylight)</option>
+            <option value="soft-light">Soft Light (Subtle Ambient Glow)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
