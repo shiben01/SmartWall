@@ -9,6 +9,7 @@
     "frontend": "cd frontend && npm start",
     "frontend:build": "cd frontend && npm run build",
     "build": "cd frontend && npm run build",
+    "vercel-build": "cd frontend && npm install && npm run build",
     "seed": "cd backend && npm run seed"
   },
   "keywords": [

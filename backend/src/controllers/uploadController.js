@@ -9,14 +9,17 @@ const uploadRoomImage = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please upload an image file (JPG or PNG).' });
     }
 
-    const relativeUrl = `/uploads/${req.file.filename}`;
+    const filename = req.file.filename || req.file.originalname;
+    const relativeUrl = req.file.buffer
+      ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+      : `/uploads/${req.file.filename}`;
 
     if (req.user) {
       await ActivityLog.create({
         userId: req.user._id,
         userEmail: req.user.email,
         action: 'IMAGE_UPLOAD',
-        details: { filename: req.file.filename, size: req.file.size }
+        details: { filename, size: req.file.size }
       });
     }
 
@@ -24,7 +27,7 @@ const uploadRoomImage = async (req, res) => {
       success: true,
       message: 'Room image uploaded successfully',
       imageUrl: relativeUrl,
-      filename: req.file.filename,
+      filename,
       size: req.file.size,
       mimetype: req.file.mimetype
     });
@@ -41,13 +44,16 @@ const uploadPatternImage = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please upload a pattern texture image.' });
     }
 
-    const relativeUrl = `/uploads/${req.file.filename}`;
+    const filename = req.file.filename || req.file.originalname;
+    const relativeUrl = req.file.buffer
+      ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+      : `/uploads/${req.file.filename}`;
 
     res.status(200).json({
       success: true,
       message: 'Pattern image uploaded successfully',
       imageUrl: relativeUrl,
-      filename: req.file.filename
+      filename
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
