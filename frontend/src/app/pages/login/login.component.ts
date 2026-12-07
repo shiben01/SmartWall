@@ -40,6 +40,9 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
+    const rawEmail = (this.loginForm.value.email || '').trim();
+    this.loginForm.patchValue({ email: rawEmail });
+
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -47,16 +50,24 @@ export class LoginComponent {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.authService.setSessionMessage(null);
 
     this.authService.login(this.loginForm.value).subscribe({
       next: (res) => {
         this.isLoading = false;
+        if (!res?.success || !res?.token || !res?.user) {
+          this.errorMessage = res?.message || 'Unexpected login response from server.';
+          return;
+        }
         const returnUrl = this.route.snapshot.queryParams['returnUrl'] || (res.user.role === 'Admin' ? '/admin' : '/studio/upload');
         this.router.navigateByUrl(returnUrl);
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Login failed. Please verify email and password.';
+        const serverMsg =
+          err.error?.message ||
+          (typeof err.error === 'string' && err.error.trim().length < 200 ? err.error : null);
+        this.errorMessage = serverMsg || `Login failed (${err.status || 'network error'}). Please verify email and password.`;
       }
     });
   }

@@ -96,31 +96,36 @@ export class AdminComponent implements OnInit {
 
   loadColors(): void {
     this.colorService.getColors().subscribe({
-      next: (res) => this.colors = res.colors || []
+      next: (res) => this.colors = res.colors || [],
+      error: (err) => this.errorMessage = err.error?.message || 'Failed to load paint colors.'
     });
   }
 
   loadPatterns(): void {
     this.patternService.getPatterns().subscribe({
-      next: (res) => this.patterns = res.patterns || []
+      next: (res) => this.patterns = res.patterns || [],
+      error: (err) => this.errorMessage = err.error?.message || 'Failed to load wall patterns.'
     });
   }
 
   loadUsers(): void {
     this.adminService.getUsers().subscribe({
-      next: (res) => this.users = res.users || []
+      next: (res) => this.users = res.users || [],
+      error: (err) => this.errorMessage = err.error?.message || 'Failed to load users.'
     });
   }
 
   loadProjects(): void {
     this.adminService.getAllProjects().subscribe({
-      next: (res) => this.allProjects = res.projects || []
+      next: (res) => this.allProjects = res.projects || [],
+      error: (err) => this.errorMessage = err.error?.message || 'Failed to load projects.'
     });
   }
 
   loadSettings(): void {
     this.adminService.getSettings().subscribe({
-      next: (res) => this.settings = res.settings || []
+      next: (res) => this.settings = res.settings || [],
+      error: (err) => this.errorMessage = err.error?.message || 'Failed to load settings.'
     });
   }
 

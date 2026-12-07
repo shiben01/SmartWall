@@ -39,6 +39,7 @@ async function seedDatabase() {
       const adminHash = await bcrypt.hash('Admin@123', adminSalt);
 
       const adminUser = await User.create({
+        _id: '675000000000000000000001',
         name: 'Chief Admin',
         email: 'admin@smartwall.com',
         passwordHash: adminHash,
@@ -55,6 +56,7 @@ async function seedDatabase() {
       const demoHash = await bcrypt.hash('Demo@123', demoSalt);
 
       const demoUser = await User.create({
+        _id: '675000000000000000000002',
         name: 'Alex Johnson',
         email: 'demo@smartwall.com',
         passwordHash: demoHash,

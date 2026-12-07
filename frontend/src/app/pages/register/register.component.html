@@ -67,6 +67,9 @@
           placeholder="Re-enter your password"
           formControlName="confirmPassword"
         />
+        <span *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.get('confirmPassword')?.invalid" class="error-text">
+          Please confirm your password.
+        </span>
       </div>
 
       <button type="submit" class="btn btn-primary full-width btn-lg" [disabled]="isLoading">

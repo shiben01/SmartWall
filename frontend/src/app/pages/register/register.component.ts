@@ -27,6 +27,10 @@ export class RegisterComponent {
   isLoading = false;
 
   onSubmit(): void {
+    const rawName = (this.registerForm.value.name || '').trim();
+    const rawEmail = (this.registerForm.value.email || '').trim();
+    this.registerForm.patchValue({ name: rawName, email: rawEmail });
+
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -45,11 +49,18 @@ export class RegisterComponent {
     this.authService.register({ name, email, password }).subscribe({
       next: (res) => {
         this.isLoading = false;
+        if (!res?.success || !res?.token) {
+          this.errorMessage = res?.message || 'Unexpected registration response from server.';
+          return;
+        }
         this.router.navigate(['/studio/upload']);
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.error?.message || 'Registration failed. Please try again.';
+        const serverMsg =
+          err.error?.message ||
+          (typeof err.error === 'string' && err.error.trim().length < 200 ? err.error : null);
+        this.errorMessage = serverMsg || `Registration failed (${err.status || 'network error'}). Please try again.`;
       }
     });
   }

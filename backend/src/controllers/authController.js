@@ -12,13 +12,28 @@ const generateToken = (id) => {
 // @route POST /api/auth/register
 const register = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role } = req.body || {};
 
-    if (!name || !email || !password) {
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    if (!cleanName || !cleanEmail || !password) {
       return res.status(400).json({ success: false, message: 'Please provide name, email, and password.' });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (cleanName.length < 2) {
+      return res.status(400).json({ success: false, message: 'Name must be at least 2 characters.' });
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
+    }
+
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+    }
+
+    const existingUser = await User.findOne({ email: cleanEmail });
     if (existingUser) {
       return res.status(400).json({ success: false, message: 'An account with this email address already exists.' });
     }
@@ -31,20 +46,24 @@ const register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, salt);
 
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: cleanName,
+      email: cleanEmail,
       passwordHash,
       role: assignedRole
     });
 
     const token = generateToken(user._id);
 
-    await ActivityLog.create({
-      userId: user._id,
-      userEmail: user.email,
-      action: 'USER_REGISTER',
-      details: { role: user.role }
-    });
+    try {
+      await ActivityLog.create({
+        userId: user._id,
+        userEmail: user.email,
+        action: 'USER_REGISTER',
+        details: { role: user.role }
+      });
+    } catch (logErr) {
+      console.warn('ActivityLog write warning during register:', logErr.message);
+    }
 
     res.status(201).json({
       success: true,
@@ -69,13 +88,14 @@ const register = async (req, res) => {
 // @route POST /api/auth/login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!cleanEmail || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email and password.' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: cleanEmail });
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password credentials.' });
     }
@@ -91,12 +111,16 @@ const login = async (req, res) => {
 
     const token = generateToken(user._id);
 
-    await ActivityLog.create({
-      userId: user._id,
-      userEmail: user.email,
-      action: 'USER_LOGIN',
-      details: { role: user.role }
-    });
+    try {
+      await ActivityLog.create({
+        userId: user._id,
+        userEmail: user.email,
+        action: 'USER_LOGIN',
+        details: { role: user.role }
+      });
+    } catch (logErr) {
+      console.warn('ActivityLog write warning during login:', logErr.message);
+    }
 
     res.status(200).json({
       success: true,
